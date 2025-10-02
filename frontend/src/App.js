@@ -60,37 +60,32 @@ function App() {
   // allAdditionalFeatures: array of all additional feature arrays (length = n_additional_features)
 
   const handleSliderChange = async (newIdx) => {
-    if (allTemps.length === 0 || allAdditionalFeatures.length === 0) return;
+    if (allTemps.length === 0) return;
     setSliderIdx(newIdx);
-
-    const windowIn = 24;
-    const windowOut = 24;
-    const X = allTemps.slice(newIdx, newIdx + windowIn);
-    const X_add = [allAdditionalFeatures[newIdx + windowIn - 1]];
-    const y = allTemps.slice(newIdx + windowIn, newIdx + windowIn + windowOut);
-
-    if (X.length === windowIn && y.length === windowOut) {
-      await fetch(`${process.env.REACT_APP_BACKEND_URL}/api/train`, {
+    
+    // No need for training call - backend handles everything
+    // Just make prediction call with correct format
+    try {
+      const response = await fetch(`${process.env.REACT_APP_BACKEND_URL}/api/predict`, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
-          X: [X.map((v) => [v])],
-          X_add: X_add,
-          y: [y],
+          idx: newIdx,
+          confidence: confidence
         }),
       });
+      
+      if (!response.ok) {
+        console.error(`❌ API Error: ${response.status} ${response.statusText}`);
+        return;
+      }
+      
+      const result = await response.json();
+      console.log('✅ Prediction received for idx:', newIdx, 'time:', result.current_time);
+      setData(result);
+    } catch (error) {
+      console.error('❌ Failed to fetch prediction:', error);
     }
-
-    const response = await fetch(`${process.env.REACT_APP_BACKEND_URL}/api/predict`, {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({
-        X: [X.map((v) => [v])],
-        X_add: X_add,
-      }),
-    });
-    const result = await response.json();
-    setData(result);
   };
 
   // Fetch data only when the debounced index changes and allTemps is loaded
