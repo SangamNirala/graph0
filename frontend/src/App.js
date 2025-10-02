@@ -206,7 +206,7 @@ function App() {
                 orientation="vertical"
                 min={MIN_IDX} max={MAX_IDX}
                 value={sliderIdx}
-                onChange={(_, v) => handleSliderChange(v)}
+                onChange={(_, v) => setSliderIdx(v)}
                 sx={{
                   color: '#1976d2',
                   '& .MuiSlider-thumb': { width: 28, height: 28, bgcolor: '#fff', border: '3px solid currentColor' },
