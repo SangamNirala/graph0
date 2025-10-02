@@ -14,7 +14,9 @@
     "react-scripts": "5.0.1"
   },
   "scripts": {
-    "start": "NODE_OPTIONS='--max-old-space-size=1024' react-scripts start"
+    "start": "NODE_OPTIONS='--max-old-space-size=1024' react-scripts start",
+    "build": "NODE_OPTIONS='--max-old-space-size=1536' react-scripts build",
+    "serve": "npx serve -s build -l 3000"
   },
   "browserslist": {
     "production": [
