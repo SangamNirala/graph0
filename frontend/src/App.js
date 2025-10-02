@@ -59,35 +59,6 @@ function App() {
   // allTemps: array of all temperature values
   // allAdditionalFeatures: array of all additional feature arrays (length = n_additional_features)
 
-  const handleSliderChange = async (newIdx) => {
-    if (allTemps.length === 0) return;
-    setSliderIdx(newIdx);
-    
-    // No need for training call - backend handles everything
-    // Just make prediction call with correct format
-    try {
-      const response = await fetch(`${process.env.REACT_APP_BACKEND_URL}/api/predict`, {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({
-          idx: newIdx,
-          confidence: confidence
-        }),
-      });
-      
-      if (!response.ok) {
-        console.error(`❌ API Error: ${response.status} ${response.statusText}`);
-        return;
-      }
-      
-      const result = await response.json();
-      console.log('✅ Prediction received for idx:', newIdx, 'time:', result.current_time);
-      setData(result);
-    } catch (error) {
-      console.error('❌ Failed to fetch prediction:', error);
-    }
-  };
-
   // Fetch data only when the debounced index changes and allTemps is loaded
   useEffect(() => {
     if (allTemps.length === 0) {
